@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#5B6FFF">
+    <meta name="description" content="Real-time Chat Application">
+    <title>ChatApp - Real-time Messaging</title>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles/globals.css">
+    <link rel="stylesheet" href="styles/auth.css">
+    <link rel="stylesheet" href="styles/chat.css">
+    <link rel="stylesheet" href="styles/calls.css">
+    <link rel="stylesheet" href="styles/notifications.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Loading Spinner -->
+        <div id="loading-spinner" class="loading-spinner hidden">
+            <div class="spinner"></div>
+        </div>
+        
+        <!-- Auth Pages -->
+        <div id="auth-container" class="auth-container hidden">
+            <!-- Login Page -->
+            <div id="login-page" class="auth-page">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h1>ChatApp</h1>
+                        <p>Connect with anyone, anytime</p>
+                    </div>
+                    <form id="login-form" class="auth-form">
+                        <div class="form-group">
+                            <label for="login-email">Email</label>
+                            <input type="email" id="login-email" name="email" required placeholder="your@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" name="password" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                    </form>
+                    <div class="auth-footer">
+                        <p>Don't have an account? <a href="#" onclick="switchAuthPage('signup')">Sign Up</a></p>
+                        <p><a href="#" onclick="switchAuthPage('forgot-password')">Forgot Password?</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Signup Page -->
+            <div id="signup-page" class="auth-page hidden">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h1>Create Account</h1>
+                        <p>Join our community</p>
+                    </div>
+                    <form id="signup-form" class="auth-form">
+                        <div class="form-group">
+                            <label for="signup-name">Full Name</label>
+                            <input type="text" id="signup-name" name="full_name" required placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-email">Email</label>
+                            <input type="email" id="signup-email" name="email" required placeholder="your@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <input type="password" id="signup-password" name="password" required placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm">Confirm Password</label>
+                            <input type="password" id="signup-confirm" name="confirm_password" required placeholder="••••••••">
+                        </div>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="terms-checkbox" required>
+                            <label for="terms-checkbox">
+                                I agree to the <a href="#" onclick="showTerms()">Terms and Conditions</a>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                    </form>
+                    <div class="auth-footer">
+                        <p>Already have an account? <a href="#" onclick="switchAuthPage('login')">Sign In</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forgot Password Page -->
+            <div id="forgot-password-page" class="auth-page hidden">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h1>Reset Password</h1>
+                        <p>Enter your email to receive reset link</p>
+                    </div>
+                    <form id="forgot-password-form" class="auth-form">
+                        <div class="form-group">
+                            <label for="reset-email">Email</label>
+                            <input type="email" id="reset-email" name="email" required placeholder="your@email.com">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+                    </form>
+                    <div class="auth-footer">
+                        <p>Remember your password? <a href="#" onclick="switchAuthPage('login')">Sign In</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Verification Page -->
+            <div id="verify-email-page" class="auth-page hidden">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h1>Verify Email</h1>
+                        <p>Check your email for verification link</p>
+                    </div>
+                    <div class="verification-message">
+                        <i class="fas fa-envelope"></i>
+                        <p>A verification link has been sent to your email address.</p>
+                        <button type="button" class="btn btn-secondary" onclick="switchAuthPage('login')">Back to Login</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Terms and Conditions Modal -->
+        <div id="terms-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Terms and Conditions</h2>
+                    <button class="close-btn" onclick="closeTermsModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="terms-content" class="terms-content">
+                        <!-- Terms content will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeTermsModal()">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Application -->
+        <div id="chat-container" class="chat-container hidden">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>ChatApp</h2>
+                    <div class="header-actions">
+                        <button id="new-chat-btn" class="icon-btn" title="New Chat">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button id="settings-btn" class="icon-btn" title="Settings">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="chat-search" placeholder="Search conversations...">
+                </div>
+
+                <nav class="sidebar-nav">
+                    <button class="nav-btn active" data-tab="conversations">
+                        <i class="fas fa-message"></i>
+                        <span>Messages</span>
+                    </button>
+                    <button class="nav-btn" data-tab="friends">
+                        <i class="fas fa-user-friends"></i>
+                        <span>Friends</span>
+                    </button>
+                    <button class="nav-btn" data-tab="calls">
+                        <i class="fas fa-phone"></i>
+                        <span>Calls</span>
+                    </button>
+                    <button class="nav-btn" data-tab="notifications">
+                        <i class="fas fa-bell"></i>
+                        <span>Notifications</span>
+                        <span id="notification-badge" class="badge hidden">0</span>
+                    </button>
+                </nav>
+
+                <div class="conversations-list">
+                    <div id="conversations-container" class="list-container">
+                        <!-- Conversations will be loaded here -->
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <div class="user-profile-card">
+                        <img id="user-avatar-sidebar" src="" alt="User Avatar" class="avatar-sm">
+                        <div class="user-info">
+                            <p id="user-name-sidebar" class="user-name">Loading...</p>
+                            <p id="user-status-sidebar" class="user-status online">Online</p>
+                        </div>
+                        <button id="logout-btn" class="icon-btn" title="Logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Conversations Tab -->
+                <div id="conversations-tab" class="tab-content">
+                    <div id="chat-area" class="chat-area hidden">
+                        <!-- Chat Header -->
+                        <div class="chat-header">
+                            <div class="chat-header-info">
+                                <h3 id="chat-title">Select a conversation</h3>
+                                <p id="chat-subtitle" class="chat-members">0 members</p>
+                            </div>
+                            <div class="chat-header-actions">
+                                <button id="call-video-btn" class="icon-btn" title="Video Call">
+                                    <i class="fas fa-video"></i>
+                                </button>
+                                <button id="call-voice-btn" class="icon-btn" title="Voice Call">
+                                    <i class="fas fa-phone"></i>
+                                </button>
+                                <button id="more-options-btn" class="icon-btn" title="More">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Messages Container -->
+                        <div id="messages-container" class="messages-container">
+                            <!-- Messages will be loaded here -->
+                        </div>
+
+                        <!-- Message Input Area -->
+                        <div class="message-input-area">
+                            <div class="input-actions">
+                                <button id="attach-file-btn" class="icon-btn" title="Attach File">
+                                    <i class="fas fa-paperclip"></i>
+                                </button>
+                                <button id="emoji-btn" class="icon-btn" title="Emoji">
+                                    <i class="fas fa-smile"></i>
+                                </button>
+                                <button id="location-btn" class="icon-btn" title="Share Location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </button>
+                            </div>
+                            <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off">
+                            <button id="send-btn" class="icon-btn" title="Send">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+
+                        <!-- Hidden file input -->
+                        <input type="file" id="file-input" multiple hidden>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="empty-state" class="empty-state">
+                        <i class="fas fa-comments"></i>
+                        <h3>Select a conversation to start chatting</h3>
+                        <p>Choose from your conversations or start a new one</p>
+                        <button id="new-conversation-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> New Conversation
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Friends Tab -->
+                <div id="friends-tab" class="tab-content hidden">
+                    <div class="tab-header">
+                        <h2>Friends</h2>
+                        <button id="add-friend-btn" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Add Friend
+                        </button>
+                    </div>
+                    <div id="friends-list" class="list-container">
+                        <!-- Friends will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Calls Tab -->
+                <div id="calls-tab" class="tab-content hidden">
+                    <div class="tab-header">
+                        <h2>Call History</h2>
+                    </div>
+                    <div id="calls-list" class="list-container">
+                        <!-- Call history will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Notifications Tab -->
+                <div id="notifications-tab" class="tab-content hidden">
+                    <div class="tab-header">
+                        <h2>Notifications</h2>
+                        <button id="clear-notifications-btn" class="btn btn-secondary">Clear All</button>
+                    </div>
+                    <div id="notifications-list" class="list-container">
+                        <!-- Notifications will be loaded here -->
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Video Call Window -->
+        <div id="video-call-container" class="video-call-container hidden">
+            <div id="video-call-panel" class="video-call-panel">
+                <div id="local-video" class="video-frame">
+                    <div class="video-placeholder">
+                        <i class="fas fa-video"></i>
+                        <p>Your Camera</p>
+                    </div>
+                </div>
+                <div id="remote-video-container" class="remote-video-container">
+                    <!-- Remote video will be displayed here -->
+                </div>
+                <div class="call-controls">
+                    <button id="toggle-video-btn" class="call-btn" title="Toggle Camera">
+                        <i class="fas fa-video"></i>
+                    </button>
+                    <button id="toggle-audio-btn" class="call-btn" title="Toggle Microphone">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button id="end-call-btn" class="call-btn btn-danger" title="End Call">
+                        <i class="fas fa-phone-slash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content modal-settings">
+                <div class="modal-header">
+                    <h2>Settings</h2>
+                    <button class="close-btn" onclick="closeSettingsModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-section">
+                        <h3>Appearance</h3>
+                        <div class="setting-item">
+                            <label for="theme-toggle">Dark Mode</label>
+                            <input type="checkbox" id="theme-toggle" class="toggle-switch">
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>Profile</h3>
+                        <div class="setting-item">
+                            <label for="profile-name">Full Name</label>
+                            <input type="text" id="profile-name" class="form-input">
+                        </div>
+                        <div class="setting-item">
+                            <label for="profile-bio">Bio</label>
+                            <textarea id="profile-bio" class="form-input"></textarea>
+                        </div>
+                        <button id="save-profile-btn" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Conversation Modal -->
+        <div id="new-conv-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Start New Conversation</h2>
+                    <button class="close-btn" onclick="closeNewConvModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="search-users">Search Users</label>
+                        <input type="text" id="search-users" placeholder="Search by email or name..." autocomplete="off">
+                    </div>
+                    <div id="search-results" class="search-results"></div>
+                    <div id="selected-users" class="selected-users"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeNewConvModal()">Cancel</button>
+                    <button id="create-conv-btn" class="btn btn-primary" disabled>Create Conversation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jitsi Meet External API -->
+    <script src="https://meet.jitsi.isconf.com/external_api.js"></script>
+
+    <!-- Main App Script (Contains all functionality) -->
+    <script src="js/app.js"></script>
+
+    <!-- Service Worker Registration for PWA -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed'));
+        }
+    </script>
+</body>
+</html>
